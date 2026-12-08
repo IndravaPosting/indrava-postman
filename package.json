@@ -1,0 +1,14 @@
+{
+  "name": "indrava-postman",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Postman collection for the Indrava API, generated from its OpenAPI spec",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs spec-openapi.json indrava.postman_collection.json",
+    "update-spec": "curl -fsSL https://raw.githubusercontent.com/IndravaPosting/indrava-openapi/main/openapi.json -o spec-openapi.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
