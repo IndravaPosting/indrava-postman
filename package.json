@@ -1,6 +1,6 @@
 {
   "name": "indrava-postman",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Postman collection for the Indrava API, generated from its OpenAPI spec",
   "license": "MIT",
