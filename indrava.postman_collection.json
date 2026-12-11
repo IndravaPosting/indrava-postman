@@ -7148,7 +7148,7 @@
                 }
               ]
             },
-            "description": "`channels.fieldOptions`\n\nFor settings fields marked `live` (boards, playlists, forums): the values the platform offers this channel. With `field`, that field's options; without it, `{ \"<field>\": options }` for every live field that needs no `query` and whose `dependsOn` is not missing. Send `query` for fields marked `search`. A field with `dependsOn` takes the form's other values as `settings`, in the query string as brackets: `?field=forum&settings[company]=biz_123` (or use `POST` with a JSON body). A field whose `dependsOn` names a required field is refused while that value is missing (\"<field> depends on <dependsOn>\"); when the field it depends on is optional (Whop's company, which a business channel already knows) the platform answers without it."
+            "description": "`channels.fieldOptions`\n\nFor settings fields marked `live` (boards, playlists, forums): the values the platform offers this channel. With `field`, that field's options; without it, `{ \"<field>\": options }` for every live field that needs no `query` and whose `dependsOn` is not missing. Send `query` for fields marked `search`. A field with `dependsOn` takes the form's other values as `settings`, in the query string as brackets: `?field=forum&settings[company]=biz_123` (or use `POST` with a JSON body, which the CLI's `indrava channels options <id> <field>` does; `GET /channels/{channelId}/options/{field}` is the same with the field in the path). A field whose `dependsOn` names a required field is refused while that value is missing (\"<field> depends on <dependsOn>\"); when the field it depends on is optional (Whop's company, which a business channel already knows) the platform answers without it."
           },
           "response": []
         },
@@ -7190,6 +7190,51 @@
                 }
               }
             }
+          },
+          "response": []
+        },
+        {
+          "name": "List the choices of one live settings field",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/channels/:channelId/options/:field",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                ":channelId",
+                "options",
+                ":field"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "",
+                  "disabled": true,
+                  "description": "string"
+                },
+                {
+                  "key": "settings",
+                  "value": "",
+                  "disabled": true,
+                  "description": "object"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "channelId",
+                  "value": "{{channelId}}"
+                },
+                {
+                  "key": "field",
+                  "value": "{{field}}"
+                }
+              ]
+            },
+            "description": "`channels.fieldOptionsOf`\n\nThe same as `GET /channels/{channelId}/options?field=<field>`; `settings` and `query` go in the query string the same way. The CLI's `indrava channels options <id> <field>` sends `POST /channels/{channelId}/options`. A field whose `dependsOn` names a required field is refused while that value is missing (\"<field> depends on <dependsOn>\"); when the field it depends on is optional (Whop's company, which a business channel already knows) the platform answers without it."
           },
           "response": []
         },
@@ -7469,7 +7514,7 @@
                 }
               ]
             },
-            "description": "`connections.client`\n\n`clientId` and the `callbackUrl` to register at the platform, or null when the workspace uses Indrava's app. The secret is never returned."
+            "description": "`connections.client`\n\n`clientId` and the `callbackUrl` to register at the platform, or null when the workspace uses Indrava's app. The secret is never returned. For YouTube, `uploadsPerDay` is how many videos a day the workspace's Google project allows (6 unless set)."
           },
           "response": []
         },
@@ -7501,16 +7546,43 @@
                 }
               ]
             },
-            "description": "`connections.setClient`\n\nSaves the app's client id and secret (kept by Atlas, never returned); register the answered `callbackUrl` as the app's redirect URI. 400 for a platform that does not take an own app. Needs `channels:write`.",
+            "description": "`connections.setClient`\n\nSaves the app's client id and secret (kept by Atlas, never returned); register the answered `callbackUrl` as the app's redirect URI. 400 for a platform that does not take an own app. YouTube takes the workspace's own Google Cloud OAuth client: channels connected after this upload on that project's quota instead of Indrava's shared one, `uploadsPerDay` of them a day (6 unless set: 10,000 units a day, 1,600 per upload). Connect the channels again to move them onto it. The secret may be left out to change only `uploadsPerDay`. Needs `channels:write`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"string\",\n  \"clientSecret\": \"string\"\n}",
+              "raw": "{\n  \"clientId\": \"string\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Stop using the workspace's own app for a platform",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/channels/own-app/:provider",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                "own-app",
+                ":provider"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "provider",
+                  "value": "{{provider}}"
+                }
+              ]
+            },
+            "description": "`connections.removeClient`\n\nDeletes the saved app at Atlas. Channels signed in through it stop working until they are connected again (through Indrava's app, or a new own app); Atlas refuses while it still holds their sign-ins (`app_refused`). Needs `channels:write`."
           },
           "response": []
         },
@@ -13674,7 +13746,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`links.settings`\n\nShortening is opt-in: `shorten` is false until turned on (a workspace that never saved settings answers false). `channels` holds each channel's own UTM template and shortener; `domains` the custom short-link domains, an unverified one with the TXT record to publish (`_indrava.<host>`, value `claim.token`); `records` lists every DNS record the domain needs (that TXT record and a CNAME to `links.indrava.net`)."
+            "description": "`links.settings`\n\nShortening is opt-in: `shorten` is false until turned on (a workspace that never saved settings answers false). `channels` holds each channel's own UTM template and shortener; `domains` the custom short-link domains, an unverified one with the TXT record to publish (`_indrava.<host>`, value `claim.token`); `records` lists every DNS record the domain needs (that TXT record and, for `mode: subdomain`, a CNAME to `links.indrava.net`). A `mode: path` domain (`pathPrefix`, e.g. `/go`: links read `https://<host>/go/<slug>`) stays on the customer's own server, which forwards that path to Indrava: `forwarding` holds copy-paste rules per platform (`proxy` keeps their address, `redirect` passes through Indrava's)."
           },
           "response": []
         },
@@ -13938,7 +14010,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`links.addDomain`\n\nAnswers nothing; `GET /links/settings` then lists the domain with the TXT record to publish at `_indrava.<host>`. The claim lasts 7 days. Then add the records `POST /links/domains/{host}/verify` lists (the TXT record and a CNAME to `links.indrava.net`) and verify until it answers `verified: true`.",
+            "description": "`links.addDomain`\n\nAnswers the domain's setup (as `GET /links/domains/{host}/setup`); `GET /links/settings` then lists the domain with the TXT record to publish at `_indrava.<host>`. The claim lasts 7 days. Without `pathPrefix` the whole host serves short links (`mode: subdomain`): add the records `POST /links/domains/{host}/verify` lists (the TXT record and a CNAME to `links.indrava.net`). With `pathPrefix` (`/go`, lowercase segments) links live on a path of the customer's own site (`mode: path`): add one of the `forwarding` rules (or the TXT record). Then verify until it answers `verified: true`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"host\": \"string\"\n}",
@@ -13948,6 +14020,41 @@
                 }
               }
             }
+          },
+          "response": []
+        },
+        {
+          "name": "How to set up a custom short-link domain",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/links/domains/:host/setup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "domains",
+                ":host",
+                "setup"
+              ],
+              "query": [
+                {
+                  "key": "platform",
+                  "value": "",
+                  "disabled": true,
+                  "description": "string"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "host",
+                  "value": "{{host}}"
+                }
+              ]
+            },
+            "description": "`links.domainSetup`\n\n`steps` holds copy-paste instructions: for `mode: subdomain` the DNS records, for `mode: path` a forwarding rule per platform (`proxy` keeps the customer's address, `redirect` passes through Indrava's) and the TXT record as the other proof. `platform` keeps one platform's steps (`dns` for the records). `verify` says what `POST /links/domains/{host}/verify` looks for."
           },
           "response": []
         },
@@ -13975,7 +14082,7 @@
                 }
               ]
             },
-            "description": "`links.verifyDomain`\n\n`verified: false` until the TXT record is visible and the host resolves to Indrava (its CNAME to `links.indrava.net`): try again later. `records` lists the DNS records to add. Once verified, new short links use the domain; `https` is `pending` until its certificate is issued, then `ready` (`unavailable`, with `code: custom_domains_unavailable`, when this server cannot issue certificates)."
+            "description": "`links.verifyDomain`\n\n`verified: false` until the TXT record is visible and the host resolves to Indrava (its CNAME to `links.indrava.net`), or for `mode: path` until `https://<host><pathPrefix>/__indrava/verify` reaches Indrava through one of the `forwarding` rules (or the TXT record is visible): try again later. `records` lists the DNS records to add. Once verified, new short links use the domain; `https` is `pending` until its certificate is issued, then `ready` (`unavailable`, with `code: custom_domains_unavailable`, when this server cannot issue certificates)."
           },
           "response": []
         },
@@ -17187,11 +17294,23 @@
                   "key": "include",
                   "value": "",
                   "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "",
+                  "disabled": true,
+                  "description": "string"
+                },
+                {
+                  "key": "order",
+                  "value": "",
+                  "disabled": true,
+                  "description": "string"
                 }
               ],
               "variable": []
             },
-            "description": "`posts.list`\n\nNewest first, 50 a page unless `limit` says otherwise (up to 500). Page with `cursor` (the id of the last post of the previous page); a full page's answer carries the next one in the `X-Next-Cursor` header (and a `Link: rel=\"next\"`). `include=metrics` adds each target's latest numbers (`metrics`, null before the first reading). `GET /posts/count` answers how many posts the same filter matches. `status`: `partial` is a post that published on some channels and failed on others (it was `failed` before; `post.failed` is still sent for it), `media_pending` one created with `mediaAsync` whose files are still being fetched."
+            "description": "`posts.list`\n\nNewest created first (`createdAt` descending, ties by id) unless `sort` (`createdAt`, `updatedAt` or `publishAt`, the scheduled or published time; posts without one count as later than any) and `order` (`asc` or `desc`, default `desc`) say otherwise. 50 a page unless `limit` says otherwise (up to 500). Page with `cursor` (the id of the last post of the previous page, with the same `sort` and `order`); a full page's answer carries the next one in the `X-Next-Cursor` header (and a `Link: rel=\"next\"`). `include=metrics` adds each target's latest numbers (`metrics`, null before the first reading). `GET /posts/count` answers how many posts the same filter matches. `status`: `partial` is a post that published on some channels and failed on others (it was `failed` before; `post.failed` is still sent for it), `media_pending` one created with `mediaAsync` whose files are still being fetched."
           },
           "response": []
         },
@@ -17221,7 +17340,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`posts.save`\n\n`action` decides what happens: `draft` saves, `schedule` publishes at `scheduledAt`, `now` publishes right away (both need the `posts:publish` scope). Send `id` to update a draft or scheduled post. When creating, send `idempotencyKey` to make a retry safe: the same key returns the first post. A part may name files by address in `mediaUrls`: each is added to the media library first (needs `media:write`; an address named twice in one call is fetched once). Scheduling the same text and files to a channel that already has them within 24 hours answers 409 with `existingPostId`; send `allowDuplicate: true` to schedule it anyway. A workspace's own rules (banned words, required tags) refuse scheduling with 400. For keys and tokens the answer carries `previewUrl`, a view-only link to the post as it will publish. `aiGenerated` marks the post as AI-made on the platforms that take that label; a target's `settings.aiGenerated` (true or false) overrides it for that channel, as `settings.paidPartnership: true` marks one channel's copy as a paid partnership. Short links are opt-in: links go out as written (with any UTM tags) unless the workspace turns shortening on in its link settings; `standard.links: {shorten: true|false}` decides for the whole post and a target's `settings.links: {shorten}` for one channel (target over post over workspace). X links are never shortened (X wraps every link in t.co).",
+            "description": "`posts.save`\n\nA scheduled post's answer carries `problems` only for warnings that never block: `youtube_quota_exhausted` (params `resetsAt`) when YouTube's daily upload allowance is used up, so the video waits for the reset. `action` decides what happens: `draft` saves, `schedule` publishes at `scheduledAt`, `now` publishes right away (both need the `posts:publish` scope). Send `id` to update a draft or scheduled post. When creating, send `idempotencyKey` to make a retry safe: the same key returns the first post. A part may name files by address in `mediaUrls`: each is added to the media library first (needs `media:write`; an address named twice in one call is fetched once). Scheduling the same text and files to a channel that already has them within 24 hours answers 409 with `existingPostId`; send `allowDuplicate: true` to schedule it anyway. A workspace's own rules (banned words, required tags) refuse scheduling with 400. For keys and tokens the answer carries `previewUrl`, a view-only link to the post as it will publish. `aiGenerated` marks the post as AI-made on the platforms that take that label; a target's `settings.aiGenerated` (true or false) overrides it for that channel, as `settings.paidPartnership: true` marks one channel's copy as a paid partnership. Short links are opt-in: links go out as written (with any UTM tags) unless the workspace turns shortening on in its link settings; `standard.links: {shorten: true|false}` decides for the whole post and a target's `settings.links: {shorten}` for one channel (target over post over workspace). X links are never shortened (X wraps every link in t.co).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"parts\": [\n    {\n      \"text\": \"string\"\n    }\n  ],\n  \"action\": \"draft\"\n}",
@@ -17368,7 +17487,7 @@
                 }
               ]
             },
-            "description": "`posts.get`\n\n`include=metrics` adds each target's latest numbers (`metrics`: views, likes, comments, shares, saves, clicks and `at`, the time of the reading; null before the first one). A target that has not gone out yet says why it waits in `pending` (null otherwise): `reason` is `video_queue` (behind other videos, `position` 1 is next), `processing` (being sent, or next in line), `rate_limited` (the channel's pace or the platform's limit), `quota` (the platform's shared allowance) or `scheduled_retry` (a retry, or a pause between parts), with `since` and, when known, `retryAt`. `GET /posts` carries the same."
+            "description": "`posts.get`\n\n`include=metrics` adds each target's latest numbers (`metrics`: views, likes, comments, shares, saves, clicks and `at`, the time of the reading; null before the first one). A target that has not gone out yet says why it waits in `pending` (null otherwise): `reason` is `video_queue` (behind other videos, `position` 1 is next), `processing` (being sent, or next in line), `rate_limited` (the channel's pace or the platform's limit), `quota` (the platform's daily allowance; `resetsAt` says when it comes back, and the target goes a few minutes after) `scheduled_retry` (a retry) or `comment_delay` (the post is live and its first comment, or next part, waits for its `delaySeconds`), with `since` and, when known, `retryAt`. `GET /posts` carries the same."
           },
           "response": []
         },
@@ -17548,7 +17667,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`posts.validate`\n\nReturns every reason the post could not be scheduled as it is (length, media, follow-up parts, required settings, a disabled channel, X credits: `x_credits_exhausted`, whose `params` carry `creditsNeeded` and `creditsLeft` in US dollars), per channel and part. Entries with a `severity` (`warning`, `info`) never block: for an Instagram reel they carry `coverPreviewUrl`, the frame (or image) Instagram will use as the cover, with `cover_preview` when one was chosen, `cover_defaults_to_first_frame` when none was and `cover_frame_blank` when the frame is black or flat. A list with no entry lacking `severity` means `POST /posts` would accept it. With `preview`, `utm_applied` lists each link as written (`from`) and the address it goes out to (`to`, with its UTM tags); a link that will be shortened also has `shortened: true` and `short`, the short link as the preview shows it, `<host>/l/•••••••` on the host it will publish on (the slug is made when the post publishes), and the preview text carries that same stand-in.",
+            "description": "`posts.validate`\n\nReturns every reason the post could not be scheduled as it is (length, media, follow-up parts, required settings, a disabled channel, X credits: `x_credits_exhausted`, whose `params` carry `creditsNeeded` and `creditsLeft` in US dollars), per channel and part. Entries with a `severity` (`warning`, `info`) never block: `youtube_quota_exhausted` (params `resetsAt`) says YouTube's daily upload allowance is used up and the video waits for the reset; for an Instagram reel they carry `coverPreviewUrl`, the frame (or image) Instagram will use as the cover, with `cover_preview` when one was chosen, `cover_defaults_to_first_frame` when none was and `cover_frame_blank` when the frame is black or flat. A list with no entry lacking `severity` means `POST /posts` would accept it. With `preview`, `utm_applied` lists each link as written (`from`) and the address it goes out to (`to`, with its UTM tags); a link that will be shortened also has `shortened: true` and `short`, the short link as the preview shows it, `<host>/l/•••••••` on the host it will publish on (the slug is made when the post publishes), and the preview text carries that same stand-in.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"parts\": [\n    {\n      \"text\": \"string\"\n    }\n  ]\n}",
