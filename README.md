@@ -14,6 +14,11 @@ one request per operation, grouped by area, with example bodies. It is generated
 `baseUrl` defaults to `https://api.indrava.net/api/v1`. Without the `posts:publish` scope a key
 can only save drafts.
 
+## Webhooks
+
+Postman collections cannot describe incoming webhooks. The events Indrava sends are typed
+(envelope and data) in the `webhooks` section of the OpenAPI spec; the collection's description lists them.
+
 ## Regenerate
 
 ```sh

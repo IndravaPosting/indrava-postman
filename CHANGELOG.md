@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-11)
+
+- Spec refreshed: the OpenAPI `webhooks` section types every event Indrava sends.
+- The collection description lists the webhook events (Postman cannot model incoming webhooks).
+
 ## 0.2.1
 
 - `GET /links/domains/{host}/setup`: the setup snippets for a short-link domain (proxy or redirect).

@@ -86,7 +86,14 @@ export function build(doc) {
   return {
     info: {
       name: "Indrava API",
-      description: "Every operation of the Indrava API. Set `apiKey` in the environment (a key from the Developers screen of the app).",
+      description: [
+        "Every operation of the Indrava API. Set `apiKey` in the environment (a key from the Developers screen of the app).",
+        // Postman cannot model incoming webhooks: point at the spec, where each event is typed.
+        doc.webhooks &&
+          `Webhooks: Indrava sends these events, each typed (envelope and data) in the OpenAPI spec's \`webhooks\` section: ${Object.keys(doc.webhooks).map((t) => `\`${t}\``).join(", ")}.`,
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       schema: SCHEMA,
       version: "0.1.0",
     },

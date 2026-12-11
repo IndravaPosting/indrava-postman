@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Indrava API",
-    "description": "Every operation of the Indrava API. Set `apiKey` in the environment (a key from the Developers screen of the app).",
+    "description": "Every operation of the Indrava API. Set `apiKey` in the environment (a key from the Developers screen of the app).\n\nWebhooks: Indrava sends these events, each typed (envelope and data) in the OpenAPI spec's `webhooks` section: `post.created`, `post.updated`, `post.deleted`, `post.scheduled`, `post.rescheduled`, `post.published`, `post.failed`, `target.published`, `target.failed`, `target.waiting_in_inbox`, `channel.connected`, `channel.needs_reauth`, `channel.removed`, `channel.expiring`, `approval.requested`, `approval.decided`, `media.uploaded`, `automation.triggered`, `inbox.message_received`, `post.partial`, `post.media_ready`, `post.cancelled`, `post.recycled`, `analytics.synced`, `media.job_finished`, `generation.finished`, `channel.paused`, `publishing.paused`, `review.received`, `message.received`, `inbox.spike`, `approval.reminder`, `queue.low`, `queue.reminder`, `publishing.resumed`, `post.reminder_due`, `comment.mentioned`, `task.assigned`, `x_credits.low`, `target.processing`, `target.retrying`, `target.staged`, `target.settled`, `target.metrics`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "version": "0.1.0"
   },
@@ -6971,7 +6971,10 @@
               "query": [],
               "variable": []
             },
-            "description": "`channels.providers`"
+            "description": "`channels.providers`",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "response": []
         },
@@ -15523,7 +15526,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`media.importUrl`\n\nThe answer's `id` goes into a post part's `mediaIds`. Images up to 20 MB, videos up to 5120 MB, documents and audio up to 100 MB. To send the bytes yourself, POST multipart/form-data with one file to `https://api.indrava.net/api/v1/media/upload` (the same as `https://api.indrava.net/media/upload`; same bearer, `media:write`, `clientId` as a query parameter or as a form field before the file) for a file of up to 100 MB in one request. Above that, use the resumable upload: `POST https://api.indrava.net/media/uploads` opens a session, `PATCH /media/uploads/{id}` sends 16 MB pieces with `Upload-Offset`, `HEAD` says how far it got, `POST /media/uploads/{id}/complete` files it.",
+            "description": "`media.importUrl`\n\nThe answer's `id` goes into a post part's `mediaIds`. Images up to 20 MB, videos up to 5120 MB, documents and audio up to 100 MB. To send the bytes yourself, POST multipart/form-data with one file to `http://localhost:4000/api/v1/media/upload` (the same as `http://localhost:4000/media/upload`; same bearer, `media:write`, `clientId` as a query parameter or as a form field before the file) for a file of up to 100 MB in one request. Above that, use the resumable upload: `POST http://localhost:4000/media/uploads` opens a session, `PATCH /media/uploads/{id}` sends 16 MB pieces with `Upload-Offset`, `HEAD` says how far it got, `POST /media/uploads/{id}/complete` files it.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"url\": \"string\"\n}",

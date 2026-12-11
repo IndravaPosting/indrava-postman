@@ -36,3 +36,9 @@ test("collection groups by tag and uses baseUrl and apiKey", () => {
 test("environment has an empty apiKey", () => {
   assert.equal(environment(doc).values.find((v) => v.key === "apiKey").value, "");
 });
+
+test("description lists the spec's webhook events", () => {
+  const c = build({ ...doc, webhooks: { "post.published": {} } });
+  assert.match(c.info.description, /`post\.published`/);
+  assert.doesNotMatch(build(doc).info.description, /Webhooks/);
+});
