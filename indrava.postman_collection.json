@@ -6971,10 +6971,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`channels.providers`",
-            "auth": {
-              "type": "noauth"
-            }
+            "description": "`channels.providers`"
           },
           "response": []
         },
@@ -15526,7 +15523,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`media.importUrl`\n\nThe answer's `id` goes into a post part's `mediaIds`. Images up to 20 MB, videos up to 5120 MB, documents and audio up to 100 MB. To send the bytes yourself, POST multipart/form-data with one file to `http://localhost:4000/api/v1/media/upload` (the same as `http://localhost:4000/media/upload`; same bearer, `media:write`, `clientId` as a query parameter or as a form field before the file) for a file of up to 100 MB in one request. Above that, use the resumable upload: `POST http://localhost:4000/media/uploads` opens a session, `PATCH /media/uploads/{id}` sends 16 MB pieces with `Upload-Offset`, `HEAD` says how far it got, `POST /media/uploads/{id}/complete` files it.",
+            "description": "`media.importUrl`\n\nThe answer's `id` goes into a post part's `mediaIds`. Images up to 20 MB, videos up to 5120 MB, documents and audio up to 100 MB. To send the bytes yourself, POST multipart/form-data with one file to `https://api.indrava.net/api/v1/media/upload` (the same as `https://api.indrava.net/media/upload`; same bearer, `media:write`, `clientId` as a query parameter or as a form field before the file) for a file of up to 100 MB in one request. Above that, use the resumable upload: `POST https://api.indrava.net/media/uploads` opens a session, `PATCH /media/uploads/{id}` sends 16 MB pieces with `Upload-Offset`, `HEAD` says how far it got, `POST /media/uploads/{id}/complete` files it.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"url\": \"string\"\n}",
