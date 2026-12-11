@@ -8078,6 +8078,101 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get a channel's post template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/channels/:channelId/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                ":channelId",
+                "template"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "channelId",
+                  "value": "{{channelId}}"
+                }
+              ]
+            },
+            "description": "`channelTemplates.get`\n\nHow a post's `copy` becomes this channel's text, title, first comment and settings. `null` when the channel has none (the built-in one for its platform applies). Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); anything else is literal text."
+          },
+          "response": []
+        },
+        {
+          "name": "Set a channel's post template",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/channels/:channelId/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                ":channelId",
+                "template"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "channelId",
+                  "value": "{{channelId}}"
+                }
+              ]
+            },
+            "description": "`channelTemplates.save`\n\nReplaces the template. A post sent with `copy` takes its text, title and first comment from it; `settings` fill what the post leaves out. A target's own `parts` and `settings` still win. Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); anything else is literal text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove a channel's post template",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/channels/:channelId/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                ":channelId",
+                "template"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "channelId",
+                  "value": "{{channelId}}"
+                }
+              ]
+            },
+            "description": "`channelTemplates.remove`\n\nThe channel goes back to its platform's built-in template."
+          },
+          "response": []
         }
       ]
     },
@@ -14112,6 +14207,78 @@
             "description": "`links.removeDomain`\n\nNew short links use the standard address again."
           },
           "response": []
+        },
+        {
+          "name": "A Domain Connect link that adds a domain's DNS records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/links/domains/:host/dns/domain-connect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "domains",
+                ":host",
+                "dns",
+                "domain-connect"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "host",
+                  "value": "{{host}}"
+                }
+              ]
+            },
+            "description": "`linkDns.domainConnect`\n\nWhen the domain's DNS provider supports Domain Connect and Indrava's template, `url` opens the provider's own consent screen, which adds the records (`records` of `GET /links/settings`) and comes back to the links settings; then verify. `supported: false` otherwise: add the records by hand, or with `POST /links/domains/{host}/dns/cloudflare`."
+          },
+          "response": []
+        },
+        {
+          "name": "Add a domain's DNS records through a Cloudflare API token, then verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/links/domains/:host/dns/cloudflare",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "domains",
+                ":host",
+                "dns",
+                "cloudflare"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "host",
+                  "value": "{{host}}"
+                }
+              ]
+            },
+            "description": "`linkDns.cloudflare`\n\n`apiToken` is a Cloudflare API token with Zone > DNS > Edit on the domain's zone. It is used for this request only and never kept. Indrava adds the domain's records (DNS only, not proxied), then answers as `POST /links/domains/{host}/verify` (DNS can take a minute: verify again if `verified` is false).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiToken\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -17487,7 +17654,7 @@
                 }
               ]
             },
-            "description": "`posts.get`\n\n`include=metrics` adds each target's latest numbers (`metrics`: views, likes, comments, shares, saves, clicks and `at`, the time of the reading; null before the first one). A target that has not gone out yet says why it waits in `pending` (null otherwise): `reason` is `video_queue` (behind other videos, `position` 1 is next), `processing` (being sent, or next in line), `rate_limited` (the channel's pace or the platform's limit), `quota` (the platform's daily allowance; `resetsAt` says when it comes back, and the target goes a few minutes after) `scheduled_retry` (a retry) or `comment_delay` (the post is live and its first comment, or next part, waits for its `delaySeconds`), with `since` and, when known, `retryAt`. `GET /posts` carries the same."
+            "description": "`posts.get`\n\n`include=metrics` adds each target's latest numbers (`metrics`: views, likes, comments, shares, saves, clicks and `at`, the time of the reading; null before the first one). A target that has not gone out yet says why it waits in `pending` (null otherwise): `reason` is `video_queue` (behind other videos, `position` 1 is next), `processing` (being sent, or next in line), `rate_limited` (the channel's pace or the platform's limit), `quota` (the platform's daily allowance; `resetsAt` says when it comes back, and the target goes a few minutes after) `scheduled_retry` (a retry) or `comment_delay` (the post is live and its first comment, or next part, waits for its `delaySeconds`), with `since` and, when known, `retryAt`. A TikTok target waiting in the inbox (`waiting_in_inbox`) has `inboxCaption`: TikTok's inbox upload carries no caption, so this is the full caption as it would have gone out (links shortened, UTM tags added), to paste in the app; null otherwise. `GET /posts` carries the same."
           },
           "response": []
         },

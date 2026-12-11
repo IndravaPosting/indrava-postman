@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.3 (2026-12-11)
+
+- Spec refreshed and collection rebuilt:
+  - Channel post templates: `GET`/`PUT`/`DELETE /channels/{channelId}/template`.
+  - `copy` on posts (create, dry run, validate, get, list): stored copy variants.
+  - `standard.firstCommentPin` (pin the first comment, reported `not_supported` per platform) and
+    `shortenToFit`; target setting `inboxCaption` (TikTok inbox uploads).
+  - Link domains: `POST /links/domains/{host}/dns/cloudflare` sets the DNS records, `GET /dns/domain-connect` links to a Domain Connect flow;
+    the setup snippets changed (visitor IP and country forwarded).
+  - 694 operations (was 689).
+
 ## 0.2.2 (2026-12-11)
 
 - Spec refreshed: the OpenAPI `webhooks` section types every event Indrava sends.
