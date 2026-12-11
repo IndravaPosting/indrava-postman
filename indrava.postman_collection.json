@@ -8102,7 +8102,7 @@
                 }
               ]
             },
-            "description": "`channelTemplates.get`\n\nHow a post's `copy` becomes this channel's text, title, first comment and settings. `null` when the channel has none (the built-in one for its platform applies). Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); anything else is literal text."
+            "description": "`channelTemplates.get`\n\nHow a post's `copy` becomes this channel's text, title, first comment and settings. `source: \"channel\"`: the channel's own; `source: \"default\"`: none is set and this is the platform's built-in one (shown for a copy without title, short or first comment). Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); any other `{name}` is refused (400 `unknown_placeholder`), other text is literal."
           },
           "response": []
         },
@@ -8134,7 +8134,48 @@
                 }
               ]
             },
-            "description": "`channelTemplates.save`\n\nReplaces the template. A post sent with `copy` takes its text, title and first comment from it; `settings` fill what the post leaves out. A target's own `parts` and `settings` still win. Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); anything else is literal text.",
+            "description": "`channelTemplates.save`\n\nReplaces the template. A post sent with `copy` takes its text, title and first comment from it; `settings` fill what the post leaves out. A target's own `parts` and `settings` still win. Read-only fields of the GET answer (`source`, `createdAt`, `updatedAt`) are ignored, so it can be sent back as is. Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); any other `{name}` is refused (400 `unknown_placeholder`), other text is literal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change part of a channel's post template",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/channels/:channelId/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                ":channelId",
+                "template"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "channelId",
+                  "value": "{{channelId}}"
+                }
+              ]
+            },
+            "description": "`channelTemplates.patch`\n\nOnly the fields sent change (`null` or \"\" clears one); `settings` are merged key by key. Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); any other `{name}` is refused (400 `unknown_placeholder`), other text is literal.",
             "body": {
               "mode": "raw",
               "raw": "{}",
@@ -8171,6 +8212,62 @@
               ]
             },
             "description": "`channelTemplates.remove`\n\nThe channel goes back to its platform's built-in template."
+          },
+          "response": []
+        },
+        {
+          "name": "List every channel's post template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/channels/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                "templates"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "`channelTemplates.list`\n\nOne entry per channel in your scope, each with `source` (`channel` or `default`, as `GET /channels/{channelId}/template`). Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); any other `{name}` is refused (400 `unknown_placeholder`), other text is literal."
+          },
+          "response": []
+        },
+        {
+          "name": "Set the post template of many channels",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/channels/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels",
+                "templates"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "`channelTemplates.saveMany`\n\n`targets`: `\"all\"` (every channel in your scope) or `{ channelIds?, providers? }` (either matches). `mode`: `replace` (default) or `merge` (as PATCH). Answers one result per channel: `ok` with the template, or the `error` that channel got (an unknown setting for its platform, say). Placeholders: `{headline}` `{body}` `{short}` `{title}` `{tags}` (comma list) `{link}` `{hashtags}` (`#tag` each, letters, digits and underscores only); any other `{name}` is refused (400 `unknown_placeholder`), other text is literal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targets\": \"all\",\n  \"template\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }
@@ -13867,7 +13964,7 @@
               "query": [],
               "variable": []
             },
-            "description": "`links.updateSettings`\n\nOnly the fields sent change. `shorten: true` turns short links on for every post (off by default; a post's `standard.links.shorten` or a target's `settings.links.shorten` still decides for itself, and X is never shortened). `ask: true` with it makes the composer ask before each post with links. `shortenerId`: a connected shortener's id, or null for Indrava's own.",
+            "description": "`links.updateSettings`\n\nOnly the fields sent change. `shorten: true` turns short links on for every post (off by default; a post's `standard.links.shorten` or a target's `settings.links.shorten` still decides for itself). `shortenOnX: true` (off by default) shortens X links too, through whichever shortener applies: t.co still wraps them, this is for your own click counts. `ask: true` with it makes the composer ask before each post with links. `shortenerId`: a connected shortener's id, or null for Indrava's own. UTM values may hold placeholders: `{platform}` (the provider id, e.g. `linkedin`), `{channel}` (the channel's handle, else its name, as a slug), `{campaign}` (the post's campaign: its own `utm.campaign`, else its attached campaign's UTM value or name), `{postId}`; `{provider}`, `{post_id}` and `{date}` (YYYY-MM-DD) still work. Any other `{name}` is refused (400 `unknown_placeholder`).",
             "body": {
               "mode": "raw",
               "raw": "{}",
@@ -13909,10 +14006,144 @@
                 }
               ]
             },
-            "description": "`links.setChannelUtm`\n\n`utm: null` removes it, so the channel follows the workspace's template.",
+            "description": "`links.setChannelUtm`\n\n`utm: null` removes it, so the channel follows the workspace's template. UTM values may hold placeholders: `{platform}` (the provider id, e.g. `linkedin`), `{channel}` (the channel's handle, else its name, as a slug), `{campaign}` (the post's campaign: its own `utm.campaign`, else its attached campaign's UTM value or name), `{postId}`; `{provider}`, `{post_id}` and `{date}` (YYYY-MM-DD) still work. Any other `{name}` is refused (400 `unknown_placeholder`).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"utm\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set the UTM template of many channels",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/links/channels/utm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "channels",
+                "utm"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "`links.setManyChannelUtm`\n\n`targets`: `\"all\"` (every channel in your scope) or `{ channelIds?, providers? }` (either matches). `mode`: `replace` (default; `utm: null` removes the templates) or `merge` (keys sent replace the same keys, others stay). Answers each channel's resulting template. UTM values may hold placeholders: `{platform}` (the provider id, e.g. `linkedin`), `{channel}` (the channel's handle, else its name, as a slug), `{campaign}` (the post's campaign: its own `utm.campaign`, else its attached campaign's UTM value or name), `{postId}`; `{provider}`, `{post_id}` and `{date}` (YYYY-MM-DD) still work. Any other `{name}` is refused (400 `unknown_placeholder`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targets\": \"all\",\n  \"utm\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The UTM tags one channel's links would get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/links/utm/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "utm",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "channelId",
+                  "value": "",
+                  "disabled": true,
+                  "description": "string"
+                },
+                {
+                  "key": "campaign",
+                  "value": "",
+                  "disabled": true,
+                  "description": "string"
+                }
+              ],
+              "variable": []
+            },
+            "description": "`links.resolveUtm`\n\nLayers the built-in defaults (`source` `{platform}`, `medium` `social`), the workspace's template, the channel's and the post's (`campaign`, when given) and fills the placeholders. `sources` says per tag which layer won: `default`, `workspace`, `channel` or `post`. `{postId}` stays as written (no post yet). Empty when nothing names a UTM value: tagging is opt-in."
+          },
+          "response": []
+        },
+        {
+          "name": "List the link presets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/links/presets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "presets"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "`links.presets`\n\nBuilt-in bundles of link and template settings, applied with `POST /links/presets/{name}/apply`."
+          },
+          "response": []
+        },
+        {
+          "name": "Apply a link preset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/links/presets/:name/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "links",
+                "presets",
+                ":name",
+                "apply"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "{{name}}"
+                }
+              ]
+            },
+            "description": "`links.applyPreset`\n\n`link-in-first-comment`: for every targeted channel, its template (its own, else the platform's built-in one) loses `{link}` from the text (other text, the title and any first comment of its own stay) and gets `firstCommentDelayMinutes`. The link then goes in the first comment: the post's own `copy.firstComment` when it has one (write `{link}` in it to place the link), else the link alone. Channels whose platform takes no comments keep `{link}` in the text and come back with `applied: false, reason: \"no_comments\"`. Then the workspace's `shorten` (and `shortenOnX` when sent) is set and its UTM template gets `source` (`{platform}` unless `utmSource` names a value) and `medium`. Answers what changed: the workspace settings and, per channel, the template before and after.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17510,7 +17741,7 @@
             "description": "`posts.save`\n\nA scheduled post's answer carries `problems` only for warnings that never block: `youtube_quota_exhausted` (params `resetsAt`) when YouTube's daily upload allowance is used up, so the video waits for the reset. `action` decides what happens: `draft` saves, `schedule` publishes at `scheduledAt`, `now` publishes right away (both need the `posts:publish` scope). Send `id` to update a draft or scheduled post. When creating, send `idempotencyKey` to make a retry safe: the same key returns the first post. A part may name files by address in `mediaUrls`: each is added to the media library first (needs `media:write`; an address named twice in one call is fetched once). Scheduling the same text and files to a channel that already has them within 24 hours answers 409 with `existingPostId`; send `allowDuplicate: true` to schedule it anyway. A workspace's own rules (banned words, required tags) refuse scheduling with 400. For keys and tokens the answer carries `previewUrl`, a view-only link to the post as it will publish. `aiGenerated` marks the post as AI-made on the platforms that take that label; a target's `settings.aiGenerated` (true or false) overrides it for that channel, as `settings.paidPartnership: true` marks one channel's copy as a paid partnership. Short links are opt-in: links go out as written (with any UTM tags) unless the workspace turns shortening on in its link settings; `standard.links: {shorten: true|false}` decides for the whole post and a target's `settings.links: {shorten}` for one channel (target over post over workspace). X links are never shortened (X wraps every link in t.co).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"parts\": [\n    {\n      \"text\": \"string\"\n    }\n  ],\n  \"action\": \"draft\"\n}",
+              "raw": "{\n  \"action\": \"draft\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17725,7 +17956,7 @@
                 }
               ]
             },
-            "description": "`posts.patch`\n\nSend only what changes. `scheduledAt` moves the post; `action` is as in `POST /posts` (`draft` takes it off the schedule, `schedule` and `now` need the `posts:publish` scope) and defaults to what the post is now; `targets[].settings` replaces the settings of that channel; `mediaIds` replaces the attachments of the first part and `text` its text. With `targetIds` (ids of the post's `targets`), `text` and `mediaIds` change only those channels' copies: each gets a text of its own and the others keep theirs. The channels, tags and client stay as they are. Every check of `POST /posts` applies, and only drafts and scheduled posts can be changed.",
+            "description": "`posts.patch`\n\nSend only what changes. `scheduledAt` moves the post; `action` is as in `POST /posts` (`draft` takes it off the schedule, `schedule` and `now` need the `posts:publish` scope) and defaults to what the post is now; `targets[].settings` replaces the settings of that channel; `mediaIds` replaces the attachments of the first part and `text` its text. With `targetIds` (ids of the post's `targets`), `text` and `mediaIds` change only those channels' copies: each gets a text of its own and the others keep theirs. `copy` and `campaign` work as in `POST /posts`. The channels, tags and client stay as they are. Every check of `POST /posts` applies, and only drafts and scheduled posts can be changed.",
             "body": {
               "mode": "raw",
               "raw": "{}",
@@ -17834,10 +18065,10 @@
               "query": [],
               "variable": []
             },
-            "description": "`posts.validate`\n\nReturns every reason the post could not be scheduled as it is (length, media, follow-up parts, required settings, a disabled channel, X credits: `x_credits_exhausted`, whose `params` carry `creditsNeeded` and `creditsLeft` in US dollars), per channel and part. Entries with a `severity` (`warning`, `info`) never block: `youtube_quota_exhausted` (params `resetsAt`) says YouTube's daily upload allowance is used up and the video waits for the reset; for an Instagram reel they carry `coverPreviewUrl`, the frame (or image) Instagram will use as the cover, with `cover_preview` when one was chosen, `cover_defaults_to_first_frame` when none was and `cover_frame_blank` when the frame is black or flat. A list with no entry lacking `severity` means `POST /posts` would accept it. With `preview`, `utm_applied` lists each link as written (`from`) and the address it goes out to (`to`, with its UTM tags); a link that will be shortened also has `shortened: true` and `short`, the short link as the preview shows it, `<host>/l/•••••••` on the host it will publish on (the slug is made when the post publishes), and the preview text carries that same stand-in.",
+            "description": "`posts.validate`\n\nReturns every reason the post could not be scheduled as it is (length, media, follow-up parts, required settings, a disabled channel, X credits: `x_credits_exhausted`, whose `params` carry `creditsNeeded` and `creditsLeft` in US dollars), per channel and part. Entries with a `severity` (`warning`, `info`) never block: `youtube_quota_exhausted` (params `resetsAt`) says YouTube's daily upload allowance is used up and the video waits for the reset; for an Instagram reel they carry `coverPreviewUrl`, the frame (or image) Instagram will use as the cover, with `cover_preview` when one was chosen, `cover_defaults_to_first_frame` when none was and `cover_frame_blank` when the frame is black or flat. A list with no entry lacking `severity` means `POST /posts` would accept it. A warning the same on several channels is one entry with `channels` (names) and `channelIds`. The body may name channels by word (`channels`: `\"all\"` or words; a word matching several channels is refused with 400), send `copy` or `media` instead of `parts`, `campaign` (the UTM campaign of every target that sets none) and `ignore: [\"media\"]` to skip media presence checks. Without `preview` the answer is that list; with `preview: true` it is `{problems, channels}`, `channels` holding one entry per channel as it will publish: `channelId`, `provider`, `name`, `text`, `title`, `parts`, `links` (`original`, `tagged`, `short`), `firstComment`, `pin`, `settings` with `sources` (where each setting came from), its own `warnings` and `errors`, and `preview` (how the post card draws it). `copy_field_unused`, `link_dropped` and `link_not_shortened` are warnings. With `preview`, `utm_applied` is one entry per link: as written (`from`) and the address it goes out to (`to`, with its UTM tags); a link that will be shortened also has `shortened: true` and `short`, the short link as the preview shows it, `<host>/l/•••••••` on the host it will publish on (the slug is made when the post publishes), and the preview text carries that same stand-in.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"parts\": [\n    {\n      \"text\": \"string\"\n    }\n  ]\n}",
+              "raw": "{}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17981,7 +18212,7 @@
             "description": "`posts.bulk`\n\nEvery entry of `posts` is what `POST /posts` takes and passes the same checks (channel rules, plan limit, approval, the workspace's rules, duplicates). The answer has one result per entry, in order: `ok: true` with the post's `id`, or `ok: false` with the `error` that `POST /posts` would have answered. The call itself answers 200 whenever its shape is valid.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"posts\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"string\"\n        }\n      ],\n      \"action\": \"draft\"\n    }\n  ]\n}",
+              "raw": "{\n  \"posts\": [\n    {\n      \"action\": \"draft\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
