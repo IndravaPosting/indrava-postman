@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 (2026-12-11)
+
+- `broadcast` on channels: a partner/broadcast channel (Discord partner broadcasts).
+- `unknown_field` validation errors for a field the API does not know.
+- Connect links: invite status `connected` and `usedAt`; the connect answer `use_oauth_start`.
+
 ## 0.2.4 (2026-12-11)
 
 - Channel post templates: `GET /channels/templates` (every channel's template, with `source`:
